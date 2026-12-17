@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>স্বপ্ন পূরণ সঞ্চয় সমিতি</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><h1>স্বপ্ন পূরণ সঞ্চয় সমিতি</h1><p>সদস্য সঞ্চয় ও কিস্তির হিসাব</p></div><button id="logout" class="ghost hidden">লগআউট</button></header>
+<main>
+<section id="setupNotice" class="panel notice">
+<strong>প্রথমবার চালুর আগে সেটআপ দরকার</strong>
+<p>Supabase প্রজেক্ট তৈরি করে <code>app.js</code>-এ Project URL ও anon key বসান, তারপর <code>schema.sql</code> চালান। বিস্তারিত README-তে আছে।</p>
+</section>
+<section id="auth" class="panel">
+<h2>লগইন</h2>
+<label>ইমেইল<input id="email" type="email" autocomplete="username" placeholder="আপনার ইমেইল"></label>
+<label>পাসওয়ার্ড<input id="password" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড"></label>
+<button id="login">লগইন করুন</button>
+<p id="authMsg" class="muted">অ্যাকাউন্ট সমিতির অ্যাডমিন তৈরি করে দেবেন।</p>
+</section>
+<section id="app" class="hidden">
+<div class="welcome panel"><div><span class="muted">স্বাগতম</span><h2 id="who">—</h2></div><span id="role" class="tag"></span></div>
+<div class="stats">
+<div class="stat"><span>মোট জমা</span><b id="totalPaid">৳০</b></div>
+<div class="stat"><span>বকেয়া</span><b id="totalDue">৳০</b></div>
+<div class="stat"><span>সদস্য</span><b id="memberCount">০</b></div>
+</div>
+<section id="adminPanel" class="panel hidden">
+<h2>নতুন সদস্য যোগ করুন</h2>
+<p class="muted">প্রথমে Supabase Authentication থেকে সদস্যের অ্যাকাউন্ট তৈরি করুন। তারপর তার Auth User ID এখানে যুক্ত করুন।</p>
+<label>সদস্যের Auth User ID<input id="newUserId" placeholder="UUID"></label>
+<label>সদস্যের নাম<input id="newName" placeholder="পূর্ণ নাম"></label>
+<label>মোবাইল নম্বর<input id="newPhone" placeholder="01XXXXXXXXX"></label>
+<label>মাসিক নির্ধারিত জমা (টাকা)<input id="newMonthly" type="number" min="0" value="1000"></label>
+<button id="addMember">সদস্য সংরক্ষণ</button>
+<hr>
+<h2>জমা গ্রহণ করুন</h2>
+<label>সদস্য নির্বাচন<select id="paymentMember"></select></label>
+<label>জমার মাস<input id="paymentMonth" type="month"></label>
+<label>জমার পরিমাণ (টাকা)<input id="paymentAmount" type="number" min="1" placeholder="যেমন ১০০০"></label>
+<label>নোট (ঐচ্ছিক)<input id="paymentNote" placeholder="যেমন নগদ / বিকাশ"></label>
+<button id="savePayment">জমা সংরক্ষণ ও রসিদ তৈরি</button>
+<p id="adminMsg" class="muted"></p>
+</section>
+<section class="panel">
+<div class="sectionHead"><h2 id="listTitle">আমার হিসাব</h2><button id="refresh" class="ghost">রিফ্রেশ</button></div>
+<div id="memberSummary" class="summary"></div>
+<div class="tableWrap"><table><thead><tr><th>তারিখ</th><th>মাস</th><th>জমা</th><th>রসিদ</th></tr></thead><tbody id="payments"></tbody></table></div>
+</section>
+<section id="adminMembers" class="panel hidden">
+<h2>সদস্যদের তালিকা</h2><div id="membersList"></div>
+</section>
+</section>
+</main>
+<footer>স্বপ্ন পূরণ সঞ্চয় সমিতি · হিসাবের তথ্য ব্যক্তিগত</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body></html>

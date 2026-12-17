@@ -1,2 +1,35 @@
-# swapno-puron-somiti
-Swapno Puron Savings Society Management
+# স্বপ্ন পূরণ সঞ্চয় সমিতি — প্রাথমিক সংস্করণ
+
+এটি একটি মোবাইল-উপযোগী ওয়েব অ্যাপের প্রাথমিক সোর্স কোড। এতে লগইন, সদস্যভিত্তিক অ্যাক্সেস, জমার এন্ট্রি, লেনদেন তালিকা এবং প্রিন্ট/PDF রসিদ আছে।
+
+## গুরুত্বপূর্ণ সীমাবদ্ধতা
+এটি এখনো অনলাইনে চালু করা হয়নি এবং কোনো বাস্তব সদস্য/লেনদেনের তথ্য নেই। সদস্যভিত্তিক বকেয়া স্বয়ংক্রিয়ভাবে গণনার জন্য সমিতির হিসাব শুরুর তারিখ, মাসিক কিস্তি কোন তারিখে প্রাপ্য, এবং আংশিক/অগ্রিম জমা কীভাবে গণনা হবে—এসব নিয়ম চূড়ান্ত করতে হবে। তাই ড্যাশবোর্ডে বকেয়া আপাতত ০ দেখায়; এটিকে প্রকৃত বকেয়া ধরে নেবেন না।
+
+## অনলাইনে চালু করার ধাপ
+
+1. https://supabase.com এ একটি প্রজেক্ট খুলুন।
+2. Project Settings → API থেকে Project URL এবং `anon`/publishable key কপি করুন।
+3. `app.js`-এর `YOUR_SUPABASE_PROJECT_URL` এবং `YOUR_SUPABASE_ANON_KEY` বদলান। `service_role` key কখনো এখানে দেবেন না।
+4. Supabase → SQL Editor-এ `schema.sql`-এর সব SQL চালান।
+5. Supabase → Authentication → Users থেকে নিজের অ্যাডমিন ইউজার তৈরি করুন (ইমেইল ও পাসওয়ার্ড)।
+6. SQL Editor-এ নিজের Auth User ID বসিয়ে প্রথম অ্যাডমিন রেকর্ড তৈরি করুন:
+
+```sql
+insert into public.members (user_id, full_name, role, monthly_amount)
+values ('এখানে-আপনার-Auth-User-UUID', 'সমিতির অ্যাডমিন', 'admin', 1000);
+```
+
+7. প্রতিটি সদস্যের জন্য Authentication → Users-এ আলাদা অ্যাকাউন্ট তৈরি করুন। সদস্যকে ইমেইল ও পাসওয়ার্ড নিরাপদে দিন। তারপর অ্যাডমিন হিসেবে অ্যাপে লগইন করে “নতুন সদস্য যোগ করুন” অংশে তার Auth User ID, নাম, মোবাইল ও মাসিক জমা যুক্ত করুন।
+8. `index.html`, `style.css`, `app.js` GitHub repository-তে আপলোড করুন। GitHub repository Settings → Pages → Build and deployment-এ Deploy from a branch নির্বাচন করে `main` এবং `/ (root)` প্রকাশ করুন।
+9. Supabase Authentication → URL Configuration-এ আপনার GitHub Pages URL Site URL ও Redirect URL হিসেবে যোগ করুন।
+
+## ব্যবহার
+- অ্যাডমিন: সদস্যের অ্যাকাউন্ট তৈরি/রেকর্ড যুক্ত করবেন এবং জমা গ্রহণ করে এন্ট্রি করবেন।
+- সদস্য: নিজের ইমেইল/পাসওয়ার্ড দিয়ে লগইন করে নিজের জমা দেখতে পারবেন।
+- রসিদ: লেনদেনের পাশে “রসিদ” চাপলে প্রিন্ট ডায়ালগ খুলবে; Print → Save as PDF করা যাবে।
+
+## নিরাপত্তা
+- `service_role` key কখনো frontend, GitHub, screenshot বা chat-এ প্রকাশ করবেন না।
+- GitHub repository Public হলেও এখানে শুধু frontend code ও anon key থাকবে; ব্যক্তিগত হিসাব Supabase-এ থাকবে এবং RLS নীতি দিয়ে সুরক্ষিত।
+- বাস্তব টাকা জমার আগে ব্যাকআপ ও অ্যাক্সেস পরীক্ষা করুন। অ্যাডমিনের পাসওয়ার্ড কারও সঙ্গে শেয়ার করবেন না।
+- এই starter-এ বকেয়া হিসাব, রসিদে স্বাক্ষর/লোগো, সদস্য পাসওয়ার্ড রিসেট, CSV/PDF রিপোর্ট ও অডিট লগ পরবর্তী ধাপে যোগ করা উচিত।
