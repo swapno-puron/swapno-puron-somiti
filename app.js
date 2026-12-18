@@ -1,6 +1,6 @@
 // Supabase project credentials বসান। anon key frontend-এ ব্যবহার করা যায়; service_role key কখনো নয়।
-const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+const SUPABASE_URL = "https://clhlrguiopwghxrmwztp.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_hhZgcrcRI1Bp5weG4zO4ew_d0Y2Q1_K";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
 let currentUser = null, myMember = null, allMembers = [];
