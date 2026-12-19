@@ -75,13 +75,19 @@ $("addMember").onclick=async()=>{
 };
 $("savePayment").onclick=async()=>{
   const member=allMembers.find(m=>m.id===$("paymentMember").value);
-  const amount=Number($("paymentAmount").value),period=$("paymentMonth").value;
-  if(!member||!period||!Number.isFinite(amount)||amount<=0){msg("adminMsg","সদস্য, মাস ও সঠিক টাকার পরিমাণ দিন।");return;}
-  const {data,error}=await sb.from("payments").insert({member_id:member.id,amount,period,note:$("paymentNote").value.trim(),created_by:currentUser.id}).select().single();
+const amount=Number($("paymentAmount").value);
+const period=$("paymentMonth").value;
+const paymentDate=$("paymentDate").value;
+
+if(!member||!period||!paymentDate||!Number.isFinite(amount)||amount<=0){
+  msg("adminMsg","সদস্য, জমার মাস, প্রকৃত জমার তারিখ ও সঠিক টাকার পরিমাণ দিন।");
+  return;
+}
+  const {data,error}=await sb.from("payments").insert({member_id:member.id,amount,period,paid_at:paymentDate+"T12:00:00",note:$("paymentNote").value.trim(),created_by:currentUser.id}).select().single();
   if(error){msg("adminMsg",error.message);return;}
   msg("adminMsg","জমা সংরক্ষিত হয়েছে। রসিদ তৈরি হচ্ছে...");
   printReceipt({...data,member_name:member.full_name});
-  $("paymentAmount").value="";$("paymentNote").value="";
+  $("paymentAmount").value="";$("paymentNote").value="";$("paymentDate").value="";
   await loadPayments();
 };
 function printReceipt(p){
