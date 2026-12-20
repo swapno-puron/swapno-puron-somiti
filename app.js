@@ -77,18 +77,44 @@ async function loadApp(){
   await loadPayments();
 }
 async function loadPayments(){
-  const {data:payments,error}=await sb.from("payments").select("id,member_id,amount,period,paid_at,note").order("paid_at",{ascending:false});
-  if(error){alert(error.message);return;}
-  const visible=myMember.role==="admin"?payments:payments.filter(p=>p.member_id===myMember.id);
+  const {data:payments,error}=await sb
+    .from("payments")
+    .select("id,member_id,amount,period,paid_at,note")
+    .order("paid_at",{ascending:false});
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  const visible=payments||[];
   const total=visible.reduce((s,p)=>s+Number(p.amount),0);
+
   $("totalPaid").textContent=money(total);
-  $("totalDue").textContent=money(await calculateDue(myMember.role==="admin"?allMembers:[myMember],visible));
+  $("totalDue").textContent=money(
+    await calculateDue(allMembers,visible)
+  );
+
   $("payments").innerHTML=visible.map(p=>{
     const m=allMembers.find(x=>x.id===p.member_id);
-    return `<tr><td>${new Date(p.paid_at).toLocaleDateString("bn-BD")}</td><td>${escapeHtml(p.period)}</td><td>${money(p.amount)}</td><td><button class="receipt" data-receipt="${p.id}">রসিদ</button></td></tr>`;
-  }).join("") || '<tr><td colspan="4">এখনো কোনো জমার তথ্য নেই।</td></tr>';
-  document.querySelectorAll("[data-receipt]").forEach(b=>b.onclick=()=>printReceipt(visible.find(p=>p.id===b.dataset.receipt)));
-  $("memberSummary").innerHTML=`নাম: <b>${escapeHtml(myMember.full_name)}</b><br>মাসিক নির্ধারিত জমা: <b>${money(myMember.monthly_amount)}</b><br>মোট জমা: <b>${money(total)}</b><br>লেনদেন সংখ্যা: <b>${visible.length.toLocaleString("bn-BD")}</b>`;
+    return `<tr>
+      <td>${escapeHtml(m?.full_name||"অজানা সদস্য")}</td>
+      <td>${new Date(p.paid_at).toLocaleDateString("bn-BD")}</td>
+      <td>${escapeHtml(p.period)}</td>
+      <td>${money(p.amount)}</td>
+      <td><button class="receipt" data-receipt="${p.id}">রসিদ</button></td>
+    </tr>`;
+  }).join("") || '<tr><td colspan="5">এখনো কোনো জমার তথ্য নেই।</td></tr>';
+
+  document.querySelectorAll("[data-receipt]").forEach(b=>{
+    b.onclick=()=>printReceipt(visible.find(p=>p.id===b.dataset.receipt));
+  });
+
+  $("memberSummary").innerHTML=`
+    নাম: <b>${escapeHtml(myMember.full_name)}</b><br>
+    মাসিক নির্ধারিত জমা: <b>${money(myMember.monthly_amount)}</b><br>
+    সকল সদস্যের মোট জমা: <b>${money(total)}</b><br>
+    মোট লেনদেন: <b>${visible.length.toLocaleString("bn-BD")}</b>`;
 }
 async function calculateDue(members,payments){
   // শুরু হওয়ার মাস/তারিখ নির্ধারণ না করা পর্যন্ত বকেয়া নির্ভুলভাবে গণনা করা যায় না।
