@@ -71,9 +71,6 @@ async function loadApp(){
     renderMembers();
     populatePaymentMembers();
   }
-
-  await loadPayments();
-}
   await loadPayments();
 }
 async function loadPayments(){
