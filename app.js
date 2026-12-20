@@ -21,23 +21,59 @@ $("refresh").onclick = loadApp;
 async function loadApp(){
   const {data:{user}} = await sb.auth.getUser();
   if(!user){showApp(false);return;}
+
   currentUser=user;
-  const {data:member,error} = await sb.from("members").select("*").eq("user_id",user.id).maybeSingle();
-  if(error){alert("সদস্যের তথ্য পাওয়া যায়নি: "+error.message);return;}
-  if(!member){alert("আপনার অ্যাকাউন্ট এখনো কোনো সদস্য রেকর্ডের সঙ্গে যুক্ত নয়। সমিতির অ্যাডমিনের সঙ্গে যোগাযোগ করুন।");return;}
-  myMember=member; showApp(true);
+
+  const {data:member,error} = await sb.from("members")
+    .select("*")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(error){
+    alert("সদস্যের তথ্য পাওয়া যায়নি: "+error.message);
+    return;
+  }
+
+  if(!member){
+    alert("আপনার অ্যাকাউন্ট এখনো কোনো সদস্যের সঙ্গে যুক্ত নয়।");
+    return;
+  }
+
+  myMember=member;
+  showApp(true);
+
   $("who").textContent=member.full_name;
   $("role").textContent=member.role==="admin"?"অ্যাডমিন":"সদস্য";
-  $("adminPanel").classList.toggle("hidden",member.role!=="admin");
-  $("adminMembers").classList.toggle("hidden",member.role!=="admin");
-  $("listTitle").textContent=member.role==="admin"?"সকল লেনদেন":"আমার হিসাব";
-  if(member.role==="admin"){
-    const {data}=await sb.from("members").select("*").order("full_name");
-    allMembers=data||[]; renderMembers(); populatePaymentMembers();
-    $("memberCount").textContent=allMembers.length.toLocaleString("bn-BD");
-  }else{
-    $("memberCount").textContent="১";
+
+  const isAdmin=member.role==="admin";
+
+  $("adminPanel").classList.toggle("hidden",!isAdmin);
+  $("adminMembers").classList.toggle("hidden",!isAdmin);
+
+  $("listTitle").textContent="সকল সদস্যের জমার হিসাব";
+
+  const {data:members,error:membersError} = await sb
+    .from("members")
+    .select("*")
+    .order("full_name");
+
+  if(membersError){
+    alert("সদস্যদের তালিকা পাওয়া যায়নি: "+membersError.message);
+    return;
   }
+
+  allMembers=members||[];
+
+  $("memberCount").textContent=
+    allMembers.length.toLocaleString("bn-BD");
+
+  if(isAdmin){
+    renderMembers();
+    populatePaymentMembers();
+  }
+
+  await loadPayments();
+}
   await loadPayments();
 }
 async function loadPayments(){
